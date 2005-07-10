@@ -1,5 +1,5 @@
 #include "Common.h"
-#include "Display.h"
+#include "Display_Internal.h"
 #include "View.h"
 #include "Vector3.h"
 #include "Vector4.h"
@@ -7,7 +7,7 @@
 #include "Primitive.h"
 #include "Texture.h"
 #include "Renderer.h"
-#include "Material.h"
+#include "MFMaterial.h"
 
 uint32 primType;
 uint32 beginCount;
@@ -15,35 +15,39 @@ uint32 currentVert;
 
 void Primitive_InitModule()
 {
-
+	CALLSTACK;
 }
 
 void Primitive_DeinitModule()
 {
-
+	CALLSTACK;
 }
 
 void MFPrimitive(uint32 type, uint32 hint)
 {
+	CALLSTACK;
+
 	primType = type & PT_PrimMask;
 
 	if(type & PT_Untextured)
 	{
-		Texture::UseNone();
+		MFMaterial_SetMaterial(MFMaterial_GetStockMaterial(Mat_White));
 	}
 
+	Renderer_Begin();
 }
 
 void MFBegin(uint32 vertexCount)
 {
+	CALLSTACK;
+
 	beginCount = vertexCount;
 	currentVert = 0;
-
 }
 
 void MFSetMatrix(const Matrix &mat)
 {
-
+	CALLSTACK;
 }
 
 void MFSetColour(const Vector4 &colour)
@@ -53,17 +57,14 @@ void MFSetColour(const Vector4 &colour)
 
 void MFSetColour(float r, float g, float b, float a)
 {
-
 }
 
 void MFSetColour(uint32 col)
 {
-
 }
 
 void MFSetTexCoord1(float u, float v)
 {
-
 }
 
 void MFSetNormal(const Vector3 &normal)
@@ -73,7 +74,6 @@ void MFSetNormal(const Vector3 &normal)
 
 void MFSetNormal(float x, float y, float z)
 {
-
 }
 
 void MFSetPosition(const Vector3 &pos)
@@ -83,11 +83,14 @@ void MFSetPosition(const Vector3 &pos)
 
 void MFSetPosition(float x, float y, float z)
 {
+	CALLSTACK;
 
+	++currentVert;
 }
 
 void MFEnd()
 {
-	DBGASSERT(currentVert == beginCount, "Incorrect number of vertices.");
+	CALLSTACK;
 
+	DBGASSERT(currentVert == beginCount, "Incorrect number of vertices.");
 }

@@ -3,36 +3,28 @@
 /**** Includes ****/
 
 #include "Common.h"
-#include "Texture.h"
-#include "Display.h"
+#include "Texture_Internal.h"
+#include "Display_Internal.h"
+#include "MFFileSystem_Internal.h"
+#include "PtrList.h"
+#include "FileSystem/MFFileSystemNative.h"
 
 /**** Globals ****/
 
+extern PtrListDL<Texture> gTextureBank;
+extern Texture *pNoneTexture;
+
 /**** Functions ****/
 
-Texture* Texture_CreateFromRawData(void *pData, uint32 width, uint32 height, uint32 format, uint32 flags, uint32 *pPalette)
+// interface functions
+Texture* Texture_Create(const char *pName, bool generateMipChain)
 {
-	return NULL;
-}
-
-Texture* Texture_CreateBlank(const Vector4 &colour, uint32 width, uint32 height, uint32 format)
-{
-	return NULL;
-}
-
-Texture* Texture::LoadTexture(const char *filename, bool generateMipChain)
-{
-	Texture *pTexture = FindTexture(filename);
+	Texture *pTexture = Texture_FindTexture(pName);
 
 	if(!pTexture)
 	{
-		pTexture = gTextureBank.Create((Texture*)Heap_Alloc(sizeof(Texture)));
+		pTexture = gTextureBank.Create();
 		pTexture->refCount = 0;
-	}
-
-	if(!pTexture->refCount)
-	{
-		return NULL;
 	}
 
 	pTexture->refCount++;
@@ -40,23 +32,39 @@ Texture* Texture::LoadTexture(const char *filename, bool generateMipChain)
 	return pTexture;
 }
 
-void Texture::Release()
+Texture* Texture_CreateFromRawData(const char *pName, void *pData, int width, int height, int format, uint32 flags, bool generateMipChain, uint32 *pPalette)
 {
-	refCount--;
+	Texture *pTexture = Texture_FindTexture(pName);
 
-	if(!refCount)
+	if(!pTexture)
 	{
-		// destroy
+		pTexture = gTextureBank.Create();
+		pTexture->refCount = 0;
 	}
+
+	pTexture->refCount++;
+
+	return pTexture;
 }
 
-void Texture::SetTexture(int texUnit)
+Texture* Texture_CreateRenderTarget(const char *pName, int width, int height)
 {
+	DBGASSERT(false, "Not Written...");
 
+	return NULL;
 }
 
-void Texture::UseNone(int texUnit)
+int Texture_Destroy(Texture *pTexture)
 {
+	pTexture->refCount--;
 
+	// if no references left, destroy texture
+	if(!pTexture->refCount)
+	{
+		gTextureBank.Destroy(pTexture);
+
+		return 0;
+	}
+
+	return pTexture->refCount;
 }
-

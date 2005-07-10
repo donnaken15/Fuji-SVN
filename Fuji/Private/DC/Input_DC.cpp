@@ -1,111 +1,108 @@
 #include "Common.h"
-#include "Input.h"
+
 #include "Vector3.h"
+#include "Input_Internal.h"
+#include "Heap.h"
+#include "MFIni.h"
 
-/*** Structures ***/
+/*** Structure definitions ***/
 
-/*** Function Declarations ***/
+/*** Globals ***/
 
-/*** Global Variables ***/
+int	gGamepadCount	= 0;
+int	gKeyboardCount	= 0;
+int	gMouseCount		= 0;
 
+char gKeyState[256];
+
+bool gExclusiveMouse = false;
 float deadZone = 0.3f;
 
-/*** Functions ***/
+float mouseMultiplier = 1.0f;
 
-void Input_InitModule()
+/**** Platform Specific Functions ****/
+
+void Input_InitModulePlatformSpecific()
 {
 	CALLSTACK;
-
 }
 
-void Input_DeinitModule()
+void Input_DeinitModulePlatformSpecific()
 {
 	CALLSTACK;
-
 }
 
-void Input_Update()
+void Input_UpdatePlatformSpecific()
 {
-	CALLSTACKc;
 
 }
 
-float Input_ReadGamepad(int controlID, uint32 type)
+void Input_GetDeviceStatusInternal(int device, int id, DeviceStatus *pDeviceStatus)
 {
-	CALLSTACKc;
-
-
-	return 0.0f;
+	pDeviceStatus->available = false;
+	pDeviceStatus->status = IDS_Disconnected;
 }
 
-bool Input_WasPressed(int controlID, uint32 type)
-{
-	CALLSTACKc;
-
-
-	return false;
-}
-
-// "Is Pad Connected" Function?
-bool Input_IsConnected(int controlID)
+void Input_GetGamepadStateInternal(int id, GamepadState *pGamepadState)
 {
 	CALLSTACK;
-
-	return false;
 }
 
-void SetGamepadEventHandler(EventFunc pEventFunc)
+void Input_GetKeyStateInternal(int id, KeyState *pKeyState)
 {
-	
+	CALLSTACK;
 }
 
-int Input_GetNumKeyboards()
+void Input_GetMouseStateInternal(int id, MouseState *pMouseState)
 {
+	CALLSTACK;
+}
+
+const char* Input_GetDeviceName(int source, int sourceID)
+{
+	const char *pText = NULL;
+
+	switch(source)
+	{
+		case IDD_Gamepad:
+		{
+			pText = "Gamepad";
+			break;
+		}
+		case IDD_Mouse:
+			pText = "Mouse";
+			break;
+		case IDD_Keyboard:
+			pText = "Keyboard";
+			break;
+		default:
+			break;
+	}
+
+	return pText;
+}
+
+const char* Input_GetGamepadButtonName(int sourceID, int type)
+{
+	return "Button ?";
+}
+
+bool Input_GetKeyboardStatusState(int keyboardState, int keyboardID)
+{
+	switch(keyboardState)
+	{
+		case KSS_NumLock:
+			break;
+
+		case KSS_CapsLock:
+			break;
+
+		case KSS_ScrollLock:
+			break;
+
+		case KSS_Insert:
+			break;
+	}
+
 	return 0;
 }
-
-bool Input_ReadKeyboard(int keyboardID, uint32 key)
-{
-	return false;
-}
-
-bool Input_WasKeyPressed(int keyboardID, uint32 key)
-{
-	return false;
-}
-
-void SetKeyboardEventHandler(EventFunc pEventFunc)
-{
-
-}
-
-int Input_GetNumPointers()
-{
-	return 0;
-}
-
-bool Input_ReadMouseKey(int mouseID, uint32 key)
-{
-	return false;
-}
-
-bool Input_WasMousePressed(int mouseID, uint32 key)
-{
-	return false;
-}
-
-void SetMouseEventHandler(EventFunc pEventFunc)
-{
-
-}
-
-void SetMouseMode(uint32 mouseMode)
-{
-
-}
-
-Vector3 Input_ReadMousePos(int mouseID)
-{
-	return Vector(0.0f, 0.0f, 0.0f);
-}
-

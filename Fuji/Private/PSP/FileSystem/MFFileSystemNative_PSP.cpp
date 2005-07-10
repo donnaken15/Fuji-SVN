@@ -45,6 +45,7 @@ int MFFileNative_Open(MFFile *pFile, MFOpenData *pOpenData)
 int MFFileNative_Close(MFFile* fileHandle)
 {
 	CALLSTACK;
+
 	return 0;
 }
 
@@ -69,24 +70,28 @@ int MFFileNative_Write(MFFile* fileHandle, void *pBuffer, uint32 bytes, bool asy
 int MFFileNative_Seek(MFFile* fileHandle, int bytes, MFFileSeek relativity)
 {
 	CALLSTACK;
+
 	return 0;
 }
 
 int MFFileNative_Tell(MFFile* fileHandle)
 {
 	CALLSTACK;
+
 	return 0;
 }
 
 MFFileState MFFileNative_Query(MFFile* fileHandle)
 {
 	CALLSTACK;
+
 	return MFFS_Unavailable;
 }
 
 int MFFileNative_GetSize(MFFile* fileHandle)
 {
 	CALLSTACK;
+
 	return 0;
 }
 
