@@ -186,7 +186,7 @@ int MFFileNative_Open(MFFile *pFile, MFOpenData *pOpenData)
 	MFDebug_Assert(pOpenData->cbSize == sizeof(MFOpenDataNative), "Incorrect size for MFOpenDataNative structure. Invalid pOpenData.");
 	MFOpenDataNative *pNative = (MFOpenDataNative*)pOpenData;
 
-	char *pAccess = (pOpenData->openFlags&MFOF_Write) ? "wb" : ((pOpenData->openFlags&MFOF_Read) ? "rb" : NULL);
+	const char *pAccess = (pOpenData->openFlags&MFOF_Write) ? "wb" : ((pOpenData->openFlags&MFOF_Read) ? "rb" : NULL);
 	MFDebug_Assert(pAccess, "Neither MFOF_Read nor MFOF_Write specified.");
 
 	pFile->pFilesysData = fopen(pNative->pFilename, pAccess);
@@ -254,7 +254,7 @@ int MFFileNative_Seek(MFFile* fileHandle, int bytes, MFFileSeek relativity)
 {
 	MFCALLSTACK;
 
-	DWORD method = 0;
+	int method = 0;
 
 	switch(relativity)
 	{

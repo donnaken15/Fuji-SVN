@@ -1,5 +1,5 @@
 #include "Fuji.h"
-#include "Primitive.h"
+#include "MFPrimitive.h"
 
 uint32 beginCount;
 uint32 currentVert;

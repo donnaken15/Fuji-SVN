@@ -65,7 +65,7 @@ int MFTexture_Destroy(MFTexture *pTexture)
 	// if no references left, destroy texture
 	if(!pTexture->refCount)
 	{
-		Heap_Free(pTexture->pTemplateData);
+		MFHeap_Free(pTexture->pTemplateData);
 		gTextureBank.Destroy(pTexture);
 
 		return 0;

@@ -1,4 +1,5 @@
 #include "Fuji.h"
+#include "MFVector.h"
 
 void Sound_InitModule()
 {
