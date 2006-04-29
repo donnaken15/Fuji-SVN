@@ -34,7 +34,7 @@
 //
 // These functions handle the actual calling of system functions
 //
-// This version is mips specific and was originally written
+// This version is MIPS specific and was originally written
 // by Manu Evans in April, 2006
 //
 
