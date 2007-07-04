@@ -7,11 +7,8 @@
 #include "MFHeap.h"
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	#include <sys/types.h>
-	#include <sys/stat.h>
-	#include <fcntl.h>
-	#include <unistd.h>
-	#include <dirent.h>
+	#include <stdio.h>
+	#include <io.h>
 #endif
 
 void MFFileSystemNative_Register()
@@ -31,33 +28,33 @@ int MFFileNative_Open(MFFile *pFile, MFOpenData *pOpenData)
 	MFOpenDataNative *pNative = (MFOpenDataNative*)pOpenData;
 
 	int flags = 0;
+	const char *pAccess = "";
 
 	if(pOpenData->openFlags & MFOF_Read)
 	{
 		if(pNative->openFlags & MFOF_Write)
 		{
-			flags = O_RDWR | O_CREAT;
+			pAccess = "w+b";
 		}
 		else
 		{
-			flags = O_RDONLY;
+			pAccess = "rb";
 		}
 	}
 	else if(pOpenData->openFlags & MFOF_Write)
 	{
-		flags = O_WRONLY | O_CREAT;
+		pAccess = "wb";
 	}
 	else
 	{
 		MFDebug_Assert(0, "Neither MFOF_Read nor MFOF_Write specified.");
 	}
 
-	pFile->pFilesysData = (void*)open(pNative->pFilename, flags);
+	pFile->pFilesysData = (void*)fopen(pNative->pFilename, pAccess);
 
-	if((int)pFile->pFilesysData == -1)
+	if(pFile->pFilesysData == NULL)
 	{
 		MFDebug_Warn(3, MFStr("Failed to open file '%s'.", pNative->pFilename));
-		pFile->pFilesysData = 0;
 		return -1;
 	}
 
@@ -83,7 +80,7 @@ int MFFileNative_Close(MFFile* fileHandle)
 	MFCALLSTACK;
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	close((int)fileHandle->pFilesysData);
+	fclose((FILE*)fileHandle->pFilesysData);
 	fileHandle->pFilesysData = 0;
 #endif
 
@@ -96,10 +93,10 @@ int MFFileNative_Read(MFFile* fileHandle, void *pBuffer, uint32 bytes, bool asyn
 
 	MFDebug_Assert(async == false, "Asynchronous Filesystem not yet supported...");
 
-	ssize_t bytesRead = 0;
+	size_t bytesRead = 0;
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	bytesRead = read((int)fileHandle->pFilesysData, pBuffer, bytes);
+	bytesRead = fread(pBuffer, 1, bytes, (FILE*)fileHandle->pFilesysData);
 	if(bytesRead < 0) // read() returns -1 on error
 		bytesRead = 0;
 
@@ -115,10 +112,10 @@ int MFFileNative_Write(MFFile* fileHandle, const void *pBuffer, uint32 bytes, bo
 
 	MFDebug_Assert(async == false, "Asynchronous Filesystem not yet supported...");
 
-	ssize_t bytesWritten = 0;
+	size_t bytesWritten = 0;
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	bytesWritten = write((int)fileHandle->pFilesysData, pBuffer, (size_t)bytes);
+	bytesWritten = fwrite(pBuffer, 1, (size_t)bytes, (FILE*)fileHandle->pFilesysData);
 	if(bytesWritten < 0) // write() returns -1 on error
 		bytesWritten = 0;
 
@@ -137,7 +134,7 @@ int MFFileNative_Seek(MFFile* fileHandle, int bytes, MFFileSeek relativity)
 		return -1;
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	off_t newOffset;
+	int newOffset;
 	int whence = 0;
 
 	switch(relativity)
@@ -156,9 +153,8 @@ int MFFileNative_Seek(MFFile* fileHandle, int bytes, MFFileSeek relativity)
 			break;
 	}
 
-	newOffset = lseek((int)fileHandle->pFilesysData, bytes, whence);
-//	lseek((int)fileHandle->pFilesysData, bytes, whence);
-//	newOffset = tell((int)fileHandle->pFilesysData);
+	fseek((FILE*)fileHandle->pFilesysData, bytes, whence);
+	newOffset = ftell((FILE*)fileHandle->pFilesysData);
 
 	if(newOffset != -1)
 	{
@@ -190,12 +186,11 @@ int MFFileNative_GetSize(MFFile* fileHandle)
 	MFCALLSTACK;
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	struct stat fileStats;
+	fseek((FILE*)fileHandle->pFilesysData, 0, SEEK_END);
+	long size = ftell((FILE*)fileHandle->pFilesysData);
+	fseek((FILE*)fileHandle->pFilesysData, fileHandle->offset, SEEK_SET);
 
-	if(fstat((int)fileHandle->pFilesysData, &fileStats) == -1)
-		return 0;
-
-	return fileStats.st_size;
+	return size;
 #else
 	return 0;
 #endif
@@ -206,14 +201,15 @@ uint32 MFFileNative_GetSize(const char* pFilename)
 	MFCALLSTACK;
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	struct stat fileStats;
-
-	if(stat(pFilename, &fileStats) == -1)
-	{
+	FILE *pFile = fopen(pFilename, "rb");
+	if(!pFile)
 		return 0;
-	}
 
-	return fileStats.st_size;
+	fseek(pFile, 0, SEEK_END);
+	long size = ftell(pFile);
+	fclose(pFile);
+
+	return size;
 #else
 	return 0;
 #endif
@@ -224,11 +220,12 @@ bool MFFileNative_Exists(const char* pFilename)
 	MFCALLSTACK;
 
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	struct stat fileStats;
+	FILE *pFile = fopen(pFilename, "rb");
 
-	if(stat(pFilename, &fileStats) < 0)
+	if(!pFile)
 		return false;
 
+	fclose(pFile);
 	return true;
 #else
 	return false;
@@ -238,53 +235,29 @@ bool MFFileNative_Exists(const char* pFilename)
 bool MFFileNative_FindFirst(MFFind *pFind, const char *pSearchPattern, MFFindData *pFindData)
 {
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	// separate path and search pattern..
-	char *pPath = (char*)MFStr("%s%s", (char*)pFind->pMount->pFilesysData, pSearchPattern);
-	const char *pPattern = pPath;
-
-	char *pLast = MFString_RChr(pPath, '/');
-	if(pLast)
-	{
-		*pLast = 0;
-		pPattern = pLast + 1;
-	}
-	else
-	{
-		// find pattern refers to current directory..
-		pPath = ".";
-	}
-
 	// open the directory
-	DIR *hFind = opendir(pPath);
+	_finddata_t fd;
 
-	if(!hFind)
-	{
-		MFDebug_Warn(2, MFStr("Couldnt open directory '%s' with search pattern '%s'", pPath, pPattern));
-		return false;
-	}
+	char *pPath = (char*)MFStr("%s%s", (char*)pFind->pMount->pFilesysData, pSearchPattern);
+	intptr_t find = _findfirst(pPath, &fd);
 
-	dirent *pFD = readdir(hFind);
-
-	if(!pFD)
+	if(find == -1)
 		return false;
 
-	struct stat statbuf;
-	if(stat(pFD->d_name, &statbuf) < 0)
-		return false;
-
-	pFindData->attributes = (S_ISDIR(statbuf.st_mode) ? MFFA_Directory : 0) |
-							(S_ISLNK(statbuf.st_mode) ? MFFA_SymLink : 0);
-	pFindData->fileSize = (uint64)statbuf.st_size;
-	MFString_Copy((char*)pFindData->pFilename, pFD->d_name);
+	pFindData->attributes = ((fd.attrib & _A_SUBDIR) ? MFFA_Directory : 0) |
+							((fd.attrib & _A_HIDDEN) ? MFFA_Hidden : 0) |
+							((fd.attrib & _A_RDONLY) ? MFFA_ReadOnly : 0);
+	pFindData->fileSize = fd.size;
+	MFString_Copy((char*)pFindData->pFilename, fd.name);
 
 	MFString_CopyCat(pFindData->pSystemPath, (char*)pFind->pMount->pFilesysData, pSearchPattern);
-	pLast = MFString_RChr(pFindData->pSystemPath, '/');
+	char *pLast = MFString_RChr(pFindData->pSystemPath, '/');
 	if(pLast)
 		pLast[1] = 0;
 	else
-		pFindData->pSystemPath[0] = 0;
+		pFindData->pSystemPath[0] = NULL;
 
-	pFind->pFilesystemData = (void*)hFind;
+	pFind->pFilesystemData = (void*)find;
 
 	return true;
 #else
@@ -295,19 +268,20 @@ bool MFFileNative_FindFirst(MFFind *pFind, const char *pSearchPattern, MFFindDat
 bool MFFileNative_FindNext(MFFind *pFind, MFFindData *pFindData)
 {
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	dirent *pFD = readdir((DIR*)pFind->pFilesystemData);
+	_finddata_t fd;
 
-	if(!pFD)
+	int more = _findnext((intptr_t)pFind->pFilesystemData, &fd);
+
+	if(more == -1)
 		return false;
 
-	struct stat statbuf;
-	if(stat(pFD->d_name, &statbuf) < 0)
-		return false;
+	MFDebug_Assert(more == 0, "Something's not quite right here.. You have a bad CRT.");
 
-	pFindData->attributes = (S_ISDIR(statbuf.st_mode) ? MFFA_Directory : 0) |
-							(S_ISLNK(statbuf.st_mode) ? MFFA_SymLink : 0);
-	pFindData->fileSize = (uint64)statbuf.st_size;
-	MFString_Copy((char*)pFindData->pFilename, pFD->d_name);
+	pFindData->attributes = ((fd.attrib & _A_SUBDIR) ? MFFA_Directory : 0) |
+							((fd.attrib & _A_HIDDEN) ? MFFA_Hidden : 0) |
+							((fd.attrib & _A_RDONLY) ? MFFA_ReadOnly : 0);
+	pFindData->fileSize = fd.size;
+	MFString_Copy((char*)pFindData->pFilename, fd.name);
 
 	return true;
 #else
@@ -318,7 +292,7 @@ bool MFFileNative_FindNext(MFFind *pFind, MFFindData *pFindData)
 void MFFileNative_FindClose(MFFind *pFind)
 {
 #if defined(_USE_CRT_FOR_NULL_DRIVERS)
-	closedir((DIR*)pFind->pFilesystemData);
+	_findclose((intptr_t)pFind->pFilesystemData);
 #endif
 }
 
