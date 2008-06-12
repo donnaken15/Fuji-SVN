@@ -24,7 +24,7 @@ void MFModel_DestroyMeshChunk(MFMeshChunk *pMeshChunk)
 {
 }
 
-void MFModel_FixUpMeshChunk(MFMeshChunk *pMeshChunk, void *pBase, bool load)
+void MFModel_FixUpMeshChunk(MFMeshChunk *pMC, void *pBase, bool load)
 {
 }
 
