@@ -11,8 +11,8 @@ int MFDisplay_CreateDisplay(int width, int height, int bpp, int rate, bool vsync
 {
 	gCurrentViewport.x = 0.0f;
 	gCurrentViewport.y = 0.0f;
-	gCurrentViewport.width = (float)gDisplay.width;
-	gCurrentViewport.height = (float)gDisplay.height;
+	gCurrentViewport.width = (float)width;
+	gCurrentViewport.height = (float)height;
 
 	MFRenderer_CreateDisplay();
 

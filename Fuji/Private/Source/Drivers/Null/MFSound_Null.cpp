@@ -47,6 +47,7 @@ bool MFSound_UpdateVoiceInternal(MFVoice *pVoice)
 	return true;
 }
 
+#if !defined(USE_MFSOUNDBUFFER)
 void MFSound_CreateInternal(MFSound *pSound)
 {
 }
@@ -63,6 +64,7 @@ int MFSound_Lock(MFSound *pSound, int offset, int bytes, void **ppData, uint32 *
 void MFSound_Unlock(MFSound *pSound)
 {
 }
+#endif
 
 void MFSound_PlayInternal(MFVoice *pVoice)
 {
