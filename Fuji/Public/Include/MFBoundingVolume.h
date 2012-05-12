@@ -30,12 +30,12 @@ public:
  * @param v2 The second bounding volume.
  * @return Returns /a true if the bounding volumes intersect.
  */
-bool MFBoundingVolume_Test(const MFBoundingVolume &v1, const MFBoundingVolume &v2);
+MF_API bool MFBoundingVolume_Test(const MFBoundingVolume &v1, const MFBoundingVolume &v2);
 
 
 // internal (seems silly to make an MFBoundingVolume.inl file for this one function)
 
-inline bool MFBoundingVolume_Test(const MFBoundingVolume &v1, const MFBoundingVolume &v2)
+MF_API inline bool MFBoundingVolume_Test(const MFBoundingVolume &v1, const MFBoundingVolume &v2)
 {
 	MFVector diff = v2.boundingSphere - v1.boundingSphere;
 	if(diff.MagSquared3() >= v1.boundingSphere.w*v1.boundingSphere.w + v2.boundingSphere.w*v2.boundingSphere.w)

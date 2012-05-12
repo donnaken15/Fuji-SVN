@@ -2,12 +2,12 @@
 extern uint32 gFrameCount;
 extern float gSystemTimeDelta;
 
-inline float MFSystem_TimeDelta()
+MF_API inline float MFSystem_TimeDelta()
 {
 	return gSystemTimeDelta;
 }
 
-inline uint32 MFSystem_GetFrameCounter()
+MF_API inline uint32 MFSystem_GetFrameCounter()
 {
 	return gFrameCount;
 }

@@ -1,8 +1,19 @@
 include "../Middleware/libjson/"
 include "../Middleware/libmad/"
 
-project "Fuji"
-	kind "StaticLib"
+projName = "Fuji"
+
+if fujiDll == true then
+	projName = "FujiDll"
+end
+
+project (projName)
+    if fujiDll == true then
+		kind "SharedLib"
+		defines { "MF_DLL" }
+	else
+		kind "StaticLib"
+	end
 	language "C++"
 
 	-- add the source code --

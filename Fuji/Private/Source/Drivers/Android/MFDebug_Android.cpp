@@ -10,7 +10,7 @@
 //#define LOGW(...) ((void)__android_log_print(ANDROID_LOG_WARN, "native-activity", __VA_ARGS__))
 
 // Output a string to the debugger.
-void MFDebug_Message(const char *pMessage)
+MF_API void MFDebug_Message(const char *pMessage)
 {
 	__android_log_print(ANDROID_LOG_INFO, "native-activity", "%s\n", pMessage);
 }

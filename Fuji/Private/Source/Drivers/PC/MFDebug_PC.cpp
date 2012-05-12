@@ -8,7 +8,7 @@
 #include <windows.h>
 
 // Output a string to the debugger.
-void MFDebug_Message(const char *pMessage)
+MF_API void MFDebug_Message(const char *pMessage)
 {
 	OutputDebugString((LPCTSTR)MFStr("%s\n", pMessage));
 }

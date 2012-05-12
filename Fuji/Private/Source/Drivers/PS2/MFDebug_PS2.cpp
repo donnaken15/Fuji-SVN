@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 
-void MFDebug_Message(const char *pMessage)
+MF_API void MFDebug_Message(const char *pMessage)
 {
 	printf("%s\n", pMessage);
 }

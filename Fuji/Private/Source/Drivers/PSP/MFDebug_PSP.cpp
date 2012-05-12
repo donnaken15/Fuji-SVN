@@ -10,7 +10,7 @@
 
 extern int gQuit;
 
-void MFDebug_Message(const char *pMessage)
+MF_API void MFDebug_Message(const char *pMessage)
 {
 	fprintf(stderr, "%s\n", pMessage);
 }

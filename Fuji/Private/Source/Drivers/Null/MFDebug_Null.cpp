@@ -21,7 +21,7 @@ void MFSystem_HandleEventsPlatformSpecific();
 extern int gQuit;
 
 // Output a string to the debugger.
-void MFDebug_Message(const char *pMessage)
+MF_API void MFDebug_Message(const char *pMessage)
 {
 #if defined(WIN32)
 	OutputDebugString((LPCTSTR)pMessage);
